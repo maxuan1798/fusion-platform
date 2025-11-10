@@ -1,0 +1,49 @@
+services:
+  # MySQL 数据库
+  db:
+    image: mysql:8.0
+    container_name: fusion-mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: fusion_platform
+      MYSQL_USER: fusion_user
+      MYSQL_PASSWORD: fusion_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./scripts/create_db.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Flask 后端
+  backend:
+    build: .
+    container_name: fusion-backend
+    restart: always
+    ports:
+      - "28000:8001"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: fusion_user
+      DB_PASSWORD: fusion_password
+      DB_NAME: fusion_platform
+      FLASK_ENV: development
+      FLASK_DEBUG: "True"
+      # ModelScope 兼容性环境变量
+      DATASETS_CACHE: /tmp/datasets_cache
+      HF_DATASETS_OFFLINE: 0
+      PYTHONWARNINGS: ignore::DeprecationWarning,ignore::FutureWarning
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    command: python app.py
+
+volumes:
+  mysql_data:

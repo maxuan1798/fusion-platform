@@ -1,0 +1,14 @@
+# Worker Client Dependencies
+
+# Core dependencies
+requests>=2.31.0
+psutil>=5.9.0
+tenacity>=8.2.0
+pyyaml>=6.0
+
+# NVIDIA GPU support (optional)
+nvidia-ml-py3>=7.352.0
+
+# Development dependencies
+pytest>=7.4.0
+pytest-cov>=4.1.0

@@ -1,0 +1,61 @@
+version: '3.8'
+
+services:
+  worker:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/Dockerfile
+    container_name: fusion-worker
+    restart: unless-stopped
+
+    # GPU support
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+
+    # Environment variables
+    environment:
+      - WORKER_SERVER_URL=${WORKER_SERVER_URL:-http://host.docker.internal:8000}
+      - WORKER_NODE_NAME=${WORKER_NODE_NAME:-docker-worker-1}
+      - WORKER_HOST_IP=${WORKER_HOST_IP:-172.17.0.1}
+      - WORKER_PORT=${WORKER_PORT:-8001}
+      - WORKER_MAX_CONCURRENT_TASKS=${WORKER_MAX_CONCURRENT_TASKS:-2}
+      - WORKER_HEARTBEAT_INTERVAL=${WORKER_HEARTBEAT_INTERVAL:-30}
+      - WORKER_LOCATION=${WORKER_LOCATION:-}
+      - WORKER_TAGS=${WORKER_TAGS:-training,fusion,docker}
+      - WORKER_DATA_DIR=/data/worker_data
+
+    # Volumes
+    volumes:
+      - worker_data:/data/worker_data
+      - worker_logs:/app/logs
+      # Optional: Mount model directories
+      # - /path/to/models:/models:ro
+
+    # Network
+    network_mode: bridge
+
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "5"
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "python3", "-m", "worker_client", "test", "--server", "${WORKER_SERVER_URL:-http://host.docker.internal:8000}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  worker_data:
+    driver: local
+  worker_logs:
+    driver: local

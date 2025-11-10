@@ -1,0 +1,47 @@
+[Unit]
+Description=Fusion Platform Worker Client
+After=network.target
+Documentation=https://github.com/fusion-platform/worker-client
+
+[Service]
+Type=simple
+User=worker
+Group=worker
+WorkingDirectory=/opt/fusion-platform-web/worker_client
+
+# Environment variables
+Environment="WORKER_SERVER_URL=http://localhost:8000"
+Environment="WORKER_NODE_NAME=gpu-node-1"
+Environment="WORKER_MAX_CONCURRENT_TASKS=2"
+Environment="WORKER_HEARTBEAT_INTERVAL=30"
+Environment="WORKER_DATA_DIR=/var/lib/fusion-worker"
+Environment="WORKER_TAGS=training,fusion"
+
+# Python environment
+Environment="PATH=/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+
+# Start command
+ExecStart=/usr/bin/python3 -m worker_client start
+
+# Restart policy
+Restart=always
+RestartSec=10
+StartLimitIntervalSec=300
+StartLimitBurst=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=fusion-worker
+
+# Security
+NoNewPrivileges=true
+PrivateTmp=true
+
+# Resource limits (adjust based on your needs)
+LimitNOFILE=65535
+LimitNPROC=4096
+
+[Install]
+WantedBy=multi-user.target

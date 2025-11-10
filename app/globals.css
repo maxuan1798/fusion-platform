@@ -1,0 +1,741 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Light theme as default */
+:root {
+  --background: oklch(0.98 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.62 0.24 264.5);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.96 0 0);
+  --secondary-foreground: oklch(0.145 0 0);
+  --muted: oklch(0.96 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.96 0 0);
+  --accent-foreground: oklch(0.145 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.9 0 0);
+  --input: oklch(0.9 0 0);
+  --ring: oklch(0.62 0.24 264.5);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.99 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.62 0.24 264.5);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.96 0 0);
+  --sidebar-accent-foreground: oklch(0.145 0 0);
+  --sidebar-border: oklch(0.9 0 0);
+  --sidebar-ring: oklch(0.62 0.24 264.5);
+
+  /* Gradient-rich theme additions */
+  --gradient-primary-start: oklch(0.65 0.25 280);
+  --gradient-primary-end: oklch(0.58 0.26 250);
+  --gradient-secondary-start: oklch(0.7 0.18 300);
+  --gradient-secondary-end: oklch(0.62 0.22 270);
+  --gradient-accent-start: oklch(0.75 0.15 200);
+  --gradient-accent-end: oklch(0.68 0.2 230);
+  --gradient-surface: linear-gradient(135deg, oklch(0.99 0 0) 0%, oklch(0.96 0.01 280) 100%);
+  --gradient-card: linear-gradient(135deg, oklch(1 0 0) 0%, oklch(0.98 0.01 270) 100%);
+  --gradient-overlay: linear-gradient(180deg, transparent 0%, oklch(0.98 0 0 / 0.8) 100%);
+}
+
+/* Enhanced dark theme with better contrast */
+.dark {
+  --background: oklch(0.08 0 0);
+  --foreground: oklch(0.98 0 0);
+  --card: oklch(0.12 0 0);
+  --card-foreground: oklch(0.98 0 0);
+  --popover: oklch(0.12 0 0);
+  --popover-foreground: oklch(0.98 0 0);
+  --primary: oklch(0.62 0.24 264.5);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.18 0 0);
+  --secondary-foreground: oklch(0.98 0 0);
+  --muted: oklch(0.18 0 0);
+  --muted-foreground: oklch(0.65 0 0);
+  --accent: oklch(0.18 0 0);
+  --accent-foreground: oklch(0.98 0 0);
+  --destructive: oklch(0.55 0.25 25);
+  --destructive-foreground: oklch(0.98 0 0);
+  --border: oklch(0.18 0 0);
+  --input: oklch(0.18 0 0);
+  --ring: oklch(0.62 0.24 264.5);
+  --chart-1: oklch(0.62 0.24 264.5);
+  --chart-2: oklch(0.7 0.17 162);
+  --chart-3: oklch(0.77 0.19 70);
+  --chart-4: oklch(0.63 0.27 304);
+  --chart-5: oklch(0.65 0.25 16);
+  --sidebar: oklch(0.1 0 0);
+  --sidebar-foreground: oklch(0.75 0 0);
+  --sidebar-primary: oklch(0.62 0.24 264.5);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.18 0 0);
+  --sidebar-accent-foreground: oklch(0.98 0 0);
+  --sidebar-border: oklch(0.18 0 0);
+  --sidebar-ring: oklch(0.62 0.24 264.5);
+
+  /* Gradient-rich dark theme additions */
+  --gradient-primary-start: oklch(0.68 0.26 280);
+  --gradient-primary-end: oklch(0.6 0.28 250);
+  --gradient-secondary-start: oklch(0.35 0.12 300);
+  --gradient-secondary-end: oklch(0.25 0.15 270);
+  --gradient-accent-start: oklch(0.4 0.15 200);
+  --gradient-accent-end: oklch(0.3 0.18 230);
+  --gradient-surface: linear-gradient(135deg, oklch(0.08 0 0) 0%, oklch(0.12 0.05 270) 100%);
+  --gradient-card: linear-gradient(135deg, oklch(0.12 0 0) 0%, oklch(0.15 0.04 260) 100%);
+  --gradient-overlay: linear-gradient(180deg, transparent 0%, oklch(0.08 0 0 / 0.9) 100%);
+}
+
+@theme inline {
+  /* optional: --font-sans, --font-serif, --font-mono if they are applied in the layout.tsx */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Theme-aware Ant Design overrides */
+.ant-layout {
+  background: var(--background);
+}
+
+.ant-layout-sider {
+  background: var(--sidebar) !important;
+  border-right: 1px solid var(--border);
+}
+
+.ant-layout-header {
+  background: var(--background) !important;
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+}
+
+.ant-menu-dark {
+  background: transparent !important;
+}
+
+.ant-menu-dark .ant-menu-item {
+  color: var(--sidebar-foreground);
+  margin: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.ant-menu-dark .ant-menu-item-selected {
+  background-color: rgba(99, 102, 241, 0.15) !important;
+  color: var(--sidebar-primary);
+  font-weight: 600;
+}
+
+.ant-menu-dark .ant-menu-item:hover {
+  color: var(--foreground);
+  background-color: var(--sidebar-accent) !important;
+}
+
+/* Light theme menu styles */
+.ant-menu-light .ant-menu-item {
+  color: oklch(0.4 0 0);
+  margin: 4px 8px;
+  border-radius: 8px;
+  transition: all 0.2s ease;
+}
+
+.ant-menu-light .ant-menu-item-selected {
+  background-color: rgba(99, 102, 241, 0.1) !important;
+  color: var(--sidebar-primary);
+  font-weight: 600;
+}
+
+.ant-menu-light .ant-menu-item:hover {
+  color: oklch(0.145 0 0);
+  background-color: oklch(0.96 0 0) !important;
+}
+
+.ant-card {
+  background: var(--card);
+  border-color: var(--border);
+  border-radius: 12px;
+}
+
+.dark .ant-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+}
+
+:root .ant-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.ant-card-head {
+  border-bottom-color: var(--border);
+  color: var(--card-foreground);
+  font-weight: 600;
+  padding: 16px 20px;
+}
+
+.ant-card-body {
+  padding: 20px;
+  color: var(--card-foreground);
+}
+
+.ant-table {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.ant-table-thead > tr > th {
+  background: var(--muted);
+  border-bottom-color: var(--border);
+  color: var(--muted-foreground);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.ant-table-tbody > tr > td {
+  border-bottom-color: var(--border);
+  padding: 16px;
+  color: var(--foreground);
+}
+
+.ant-table-tbody > tr:hover > td {
+  background: var(--muted);
+}
+
+.ant-btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+  border-radius: 8px;
+}
+
+.dark .ant-btn-primary {
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.3);
+}
+
+:root .ant-btn-primary {
+  box-shadow: 0 2px 4px rgba(99, 102, 241, 0.2);
+}
+
+.ant-btn-primary:hover {
+  background-color: oklch(0.68 0.24 264.5);
+  border-color: oklch(0.68 0.24 264.5);
+}
+
+.dark .ant-btn-primary:hover {
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.4);
+}
+
+:root .ant-btn-primary:hover {
+  box-shadow: 0 4px 8px rgba(99, 102, 241, 0.3);
+}
+
+.ant-input,
+.ant-input-number,
+.ant-select-selector,
+.ant-picker {
+  background-color: var(--input) !important;
+  border-color: var(--border) !important;
+  color: var(--foreground) !important;
+  border-radius: 8px;
+}
+
+.ant-input::placeholder,
+.ant-input-number::placeholder {
+  color: var(--muted-foreground) !important;
+}
+
+.ant-input:hover,
+.ant-input-number:hover,
+.ant-select-selector:hover,
+.ant-picker:hover {
+  border-color: var(--primary) !important;
+}
+
+.ant-input:focus,
+.ant-input-number:focus,
+.ant-select-focused .ant-select-selector,
+.ant-picker-focused {
+  border-color: var(--primary) !important;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.15) !important;
+}
+
+.ant-form-item-label > label {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.ant-statistic-title {
+  color: var(--muted-foreground);
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.ant-statistic-content {
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+.ant-statistic-content-suffix {
+  color: var(--muted-foreground);
+  font-size: 14px;
+}
+
+.ant-progress-text {
+  color: var(--foreground);
+  font-weight: 500;
+}
+
+.ant-progress-bg {
+  border-radius: 4px;
+}
+
+.ant-tabs-tab {
+  color: var(--muted-foreground);
+}
+
+.ant-tabs-tab-active {
+  color: var(--primary) !important;
+}
+
+.ant-tabs-ink-bar {
+  background: var(--primary);
+}
+
+.ant-modal-content {
+  background: var(--card);
+  border-radius: 12px;
+}
+
+.ant-modal-header {
+  background: var(--card);
+  border-bottom-color: var(--border);
+}
+
+.ant-modal-title {
+  color: var(--card-foreground);
+}
+
+.ant-modal-close {
+  color: var(--muted-foreground);
+}
+
+.ant-modal-close:hover {
+  color: var(--foreground);
+}
+
+.ant-badge-status-text {
+  color: var(--muted-foreground);
+}
+
+.ant-tag {
+  border-radius: 6px;
+  padding: 2px 10px;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+.ant-steps-item-title {
+  color: var(--foreground);
+}
+
+.ant-steps-item-description {
+  color: var(--muted-foreground);
+}
+
+.ant-select-dropdown {
+  background: var(--popover);
+}
+
+.ant-select-item {
+  color: var(--popover-foreground);
+  padding: 8px 12px;
+  min-height: auto;
+  line-height: 1.4;
+}
+
+.ant-select-item-option-content {
+  white-space: normal;
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+}
+
+.ant-select-item-option-selected {
+  background: var(--muted);
+}
+
+.ant-select-item-option-active {
+  background: var(--accent);
+}
+
+/* Prevent text overflow in Select component */
+.ant-select-selection-item {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Large size Select with proper spacing */
+.ant-select-large .ant-select-selector {
+  min-height: 40px;
+  padding: 4px 11px;
+}
+
+/* Multi-line option content in dropdown */
+.ant-select-item-option-content > div {
+  width: 100%;
+}
+
+/* Theme-aware dashboard table styles */
+.dashboard-table .ant-table-thead > tr > th {
+  background: var(--muted);
+  border-bottom: 2px solid var(--border);
+  color: var(--muted-foreground);
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  padding: 18px 16px;
+}
+
+.dashboard-table .ant-table-tbody > tr > td {
+  border-bottom: 1px solid var(--border);
+  padding: 20px 16px;
+  font-size: 14px;
+}
+
+.dashboard-table .ant-table-tbody > tr {
+  transition: all 0.2s ease;
+}
+
+.dashboard-table .ant-table-tbody > tr:hover > td {
+  background: var(--muted);
+  transform: scale(1.001);
+}
+
+.dashboard-table .ant-table-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+
+/* Gradient-Rich Minimalist Tech-Style Utilities */
+.gradient-primary {
+  background: linear-gradient(135deg, var(--gradient-primary-start) 0%, var(--gradient-primary-end) 100%);
+}
+
+.gradient-secondary {
+  background: linear-gradient(135deg, var(--gradient-secondary-start) 0%, var(--gradient-secondary-end) 100%);
+}
+
+.gradient-accent {
+  background: linear-gradient(135deg, var(--gradient-accent-start) 0%, var(--gradient-accent-end) 100%);
+}
+
+.gradient-surface {
+  background: var(--gradient-surface);
+}
+
+.gradient-card {
+  background: var(--gradient-card);
+}
+
+.gradient-border {
+  position: relative;
+  background: var(--card);
+  border-radius: 12px;
+}
+
+.gradient-border::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 12px;
+  padding: 1px;
+  background: linear-gradient(135deg, var(--gradient-primary-start) 0%, var(--gradient-accent-end) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.3;
+  transition: opacity 0.3s ease;
+}
+
+.gradient-border:hover::before {
+  opacity: 0.6;
+}
+
+/* Enhanced card styles with gradients */
+.gradient-card-wrapper {
+  position: relative;
+  background: var(--gradient-card);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.gradient-card-wrapper::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--gradient-primary-start) 0%, var(--gradient-accent-end) 100%);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.gradient-card-wrapper:hover::before {
+  opacity: 1;
+}
+
+.gradient-card-wrapper:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.15);
+}
+
+.dark .gradient-card-wrapper:hover {
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.25);
+}
+
+/* Gradient text effect */
+.gradient-text {
+  background: linear-gradient(135deg, var(--gradient-primary-start) 0%, var(--gradient-accent-end) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  font-weight: 600;
+}
+
+/* Gradient button hover effect */
+.gradient-button {
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.gradient-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.gradient-button:hover::before {
+  left: 100%;
+}
+
+/* Gradient icon background */
+.gradient-icon-bg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--gradient-primary-start) 0%, var(--gradient-primary-end) 100%);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.2);
+  transition: all 0.3s ease;
+}
+
+.gradient-icon-bg:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(99, 102, 241, 0.3);
+}
+
+/* Subtle gradient overlay for sections */
+.gradient-section {
+  position: relative;
+  background: var(--background);
+}
+
+.gradient-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: radial-gradient(circle at top right, var(--gradient-primary-start) 0%, transparent 50%),
+              radial-gradient(circle at bottom left, var(--gradient-accent-start) 0%, transparent 50%);
+  opacity: 0.03;
+  pointer-events: none;
+}
+
+.dark .gradient-section::before {
+  opacity: 0.08;
+}
+
+/* Animated gradient shimmer effect */
+@keyframes gradient-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.gradient-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--gradient-primary-start) 0%,
+    var(--gradient-accent-start) 25%,
+    var(--gradient-secondary-start) 50%,
+    var(--gradient-accent-start) 75%,
+    var(--gradient-primary-start) 100%
+  );
+  background-size: 200% 100%;
+  animation: gradient-shimmer 3s ease infinite;
+}
+
+/* Gradient progress bar */
+.gradient-progress .ant-progress-bg {
+  background: linear-gradient(90deg, var(--gradient-primary-start) 0%, var(--gradient-accent-end) 100%) !important;
+}
+
+/* Enhanced stat card with gradient accent */
+.stat-card-gradient {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card-gradient::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gradient-primary-start) 0%, var(--gradient-accent-end) 100%);
+}
+
+/* Glassmorphism effect with gradient */
+.glass-gradient {
+  background: var(--gradient-card);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.dark .glass-gradient {
+  background: linear-gradient(135deg, oklch(0.12 0 0 / 0.8) 0%, oklch(0.15 0.04 260 / 0.8) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Primary action button hover states */
+.primary-action-button {
+  position: relative;
+  transition: all 0.3s ease;
+  background: linear-gradient(135deg, var(--gradient-primary-start) 0%, var(--gradient-primary-end) 100%);
+  border: none;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+}
+
+.primary-action-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+  background: linear-gradient(135deg, var(--gradient-primary-end) 0%, var(--gradient-primary-start) 100%);
+}
+
+.primary-action-button:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
+}
+
+.primary-action-button::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.5s ease;
+}
+
+.primary-action-button:hover::before {
+  left: 100%;
+}
+
+/* Dark mode adjustments for primary action button */
+.dark .primary-action-button {
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+}
+
+.dark .primary-action-button:hover {
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.5);
+}

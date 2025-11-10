@@ -1,0 +1,8 @@
+README.md
+pyproject.toml
+fusion_worker_client.egg-info/PKG-INFO
+fusion_worker_client.egg-info/SOURCES.txt
+fusion_worker_client.egg-info/dependency_links.txt
+fusion_worker_client.egg-info/entry_points.txt
+fusion_worker_client.egg-info/requires.txt
+fusion_worker_client.egg-info/top_level.txt
