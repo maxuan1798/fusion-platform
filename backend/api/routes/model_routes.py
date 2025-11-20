@@ -1,10 +1,12 @@
 """
 模型管理 REST API 路由
+遵循DDD规则：API层是主适配器，负责HTTP请求/响应映射
 """
 from flask import Blueprint, request, jsonify
 from infrastructure.database.connection import get_db
 from infrastructure.repositories import ModelRepository
 from application.services import ModelService
+from domain.value_objects import ModelId
 from typing import Dict, Any
 
 # 创建蓝图
@@ -91,7 +93,8 @@ def get_model(model_id: int):
     try:
         service, db = get_model_service()
 
-        model = service.get_model(model_id)
+        model_id_obj = ModelId(model_id)
+        model = service.get_model(model_id_obj)
         if not model:
             db.close()
             return error_response(f"Model with id {model_id} not found", 404)
@@ -244,7 +247,8 @@ def update_model(model_id: int):
 
         service, db = get_model_service()
 
-        model = service.update_model(model_id, data)
+        model_id_obj = ModelId(model_id)
+        model = service.update_model(model_id_obj, data)
 
         db.commit()
         db.close()
@@ -272,7 +276,8 @@ def update_model_status(model_id: int):
 
         service, db = get_model_service()
 
-        model = service.update_model_status(model_id, data["status"])
+        model_id_obj = ModelId(model_id)
+        model = service.update_model_status(model_id_obj, data["status"])
 
         db.commit()
         db.close()
@@ -291,7 +296,8 @@ def delete_model(model_id: int):
     try:
         service, db = get_model_service()
 
-        success = service.delete_model(model_id)
+        model_id_obj = ModelId(model_id)
+        success = service.delete_model(model_id_obj)
 
         db.commit()
         db.close()

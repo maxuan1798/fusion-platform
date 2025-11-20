@@ -1,11 +1,16 @@
 """
 模型应用服务层
-处理业务逻辑和用例
+处理业务逻辑和用例编排
+遵循DDD规则：应用服务专注于用例编排，不包含业务逻辑
 """
 from typing import List, Optional, Dict, Any
 from domain.entities import Model, ModelArchitecture, ModelStatus, ModelSource
+from domain.value_objects import ModelId, ModelSize, ModelParameters, ModelVersion, FilePath
 from domain.repository_interface import IModelRepository
+from domain.events import ModelImported, ModelStatusChanged
 import os
+import uuid
+from datetime import datetime
 
 
 class ModelService:
@@ -15,37 +20,50 @@ class ModelService:
         self.repository = repository
 
     def create_model(self, data: Dict[str, Any]) -> Model:
-        """创建模型"""
+        """创建模型用例"""
         # 检查模型是否已存在
         if self.repository.exists(data["name"]):
             raise ValueError(f"Model with name '{data['name']}' already exists")
 
-        # 计算大小显示
-        size_display = None
-        if data.get("size"):
-            size_display = Model.calculate_size_display(data["size"])
+        # 创建值对象
+        parameters = ModelParameters(data["parameters"])
+        size = ModelSize(data.get("size", 0)) if data.get("size") else None
+        version = ModelVersion(data.get("version", "1.0")) if data.get("version") else None
+        file_path = FilePath(data["file_path"]) if data.get("file_path") else None
 
         # 创建领域模型
         model = Model(
-            id=None,
             name=data["name"],
             architecture=ModelArchitecture(data["architecture"]),
-            parameters=data["parameters"],
+            parameters=parameters,
             source=ModelSource(data["source"]),
             status=ModelStatus.IMPORTING,
-            size=data.get("size"),
-            size_display=size_display,
-            repo_url=data.get("repo_url"),
-            version=data.get("version"),
+            size=size,
+            version=version,
             alias=data.get("alias"),
+            repo_url=data.get("repo_url"),
             private_url=data.get("private_url"),
-            file_path=data.get("file_path"),
+            file_path=file_path,
             description=data.get("description"),
-            tags=data.get("tags", []),
+            tags=set(data.get("tags", [])),
         )
 
         # 保存到仓储
-        return self.repository.create(model)
+        created_model = self.repository.create(model)
+
+        # 发布领域事件
+        event = ModelImported(
+            event_id=str(uuid.uuid4()),
+            occurred_on=datetime.now(),
+            model_id=created_model.id,
+            model_name=created_model.name,
+            architecture=created_model.architecture,
+            parameters=created_model.parameters.value,
+            source=created_model.source.value,
+        )
+        self._publish_event(event)
+
+        return created_model
 
     def import_from_huggingface(self, repo_url: str, version: Optional[str] = None, alias: Optional[str] = None) -> Model:
         """从 Hugging Face 导入模型"""
@@ -215,14 +233,44 @@ class ModelService:
 
         return self.repository.update(model)
 
-    def update_model_status(self, model_id: int, status: str) -> Model:
-        """更新模型状态"""
+    def update_model_status(self, model_id: int, status: str, reason: str = "") -> Model:
+        """更新模型状态用例"""
         model = self.repository.get_by_id(model_id)
         if not model:
             raise ValueError(f"Model with id {model_id} not found")
 
-        model.status = ModelStatus(status)
-        return self.repository.update(model)
+        old_status = model.status
+        new_status = ModelStatus(status)
+
+        # 调用实体方法更新状态
+        if new_status == ModelStatus.READY:
+            model.mark_as_ready()
+        elif new_status == ModelStatus.IMPORTING:
+            model.mark_as_importing()
+        elif new_status == ModelStatus.ERROR:
+            model.mark_as_error()
+
+        updated_model = self.repository.update(model)
+
+        # 发布状态变更事件
+        if old_status != new_status:
+            event = ModelStatusChanged(
+                event_id=str(uuid.uuid4()),
+                occurred_on=datetime.now(),
+                model_id=updated_model.id,
+                old_status=old_status,
+                new_status=new_status,
+                reason=reason,
+            )
+            self._publish_event(event)
+
+        return updated_model
+
+    def _publish_event(self, event):
+        """发布领域事件（简化实现）"""
+        # 在实际实现中，这里会连接到事件总线
+        # 现在只是打印日志
+        print(f"[Domain Event] {event.__class__.__name__}: {event}")
 
     def delete_model(self, model_id: int) -> bool:
         """删除模型"""

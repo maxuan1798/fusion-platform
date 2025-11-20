@@ -1,11 +1,13 @@
 """
 领域实体层
 定义核心业务实体
+遵循DDD规则：实体必须有唯一标识和业务逻辑
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Optional, List
+from typing import Optional, List, Set
 from enum import Enum
+from .value_objects import ModelId, ModelSize, ModelParameters, ModelVersion, FilePath
 
 
 class ModelStatus(str, Enum):
@@ -34,23 +36,27 @@ class ModelArchitecture(str, Enum):
 @dataclass
 class Model:
     """模型实体"""
-    id: Optional[int]
+    id: ModelId = field(init=False)
     name: str
     architecture: ModelArchitecture
-    parameters: str  # 如 "7B", "13B"
+    parameters: ModelParameters
     source: ModelSource
     status: ModelStatus
-    size: Optional[int] = None  # 字节
-    size_display: Optional[str] = None  # 如 "14.2 GB"
-    repo_url: Optional[str] = None
-    version: Optional[str] = None
+    size: Optional[ModelSize] = None
+    version: Optional[ModelVersion] = None
     alias: Optional[str] = None
+    repo_url: Optional[str] = None
     private_url: Optional[str] = None
-    file_path: Optional[str] = None
+    file_path: Optional[FilePath] = None
     description: Optional[str] = None
-    tags: Optional[List[str]] = None
-    created_at: Optional[datetime] = None
-    updated_at: Optional[datetime] = None
+    tags: Set[str] = field(default_factory=set)
+    created_at: datetime = field(default_factory=datetime.now)
+    updated_at: datetime = field(default_factory=datetime.now)
+
+    def __post_init__(self):
+        # 自动生成ID（在实际实现中，这通常由数据库生成）
+        if not hasattr(self, 'id'):
+            self.id = ModelId(0)  # 临时ID，将在保存时替换
 
     def is_ready(self) -> bool:
         """检查模型是否就绪"""
@@ -67,27 +73,35 @@ class Model:
     def mark_as_ready(self):
         """标记为就绪"""
         self.status = ModelStatus.READY
+        self.updated_at = datetime.now()
 
     def mark_as_importing(self):
         """标记为导入中"""
         self.status = ModelStatus.IMPORTING
+        self.updated_at = datetime.now()
 
     def mark_as_error(self):
         """标记为错误"""
         self.status = ModelStatus.ERROR
+        self.updated_at = datetime.now()
 
-    @staticmethod
-    def calculate_size_display(size_bytes: int) -> str:
-        """计算大小显示字符串"""
-        if size_bytes is None:
-            return "Unknown"
+    def add_tag(self, tag: str):
+        """添加标签"""
+        self.tags.add(tag)
+        self.updated_at = datetime.now()
 
-        units = ["B", "KB", "MB", "GB", "TB"]
-        size = float(size_bytes)
-        unit_index = 0
+    def remove_tag(self, tag: str):
+        """移除标签"""
+        self.tags.discard(tag)
+        self.updated_at = datetime.now()
 
-        while size >= 1024 and unit_index < len(units) - 1:
-            size /= 1024
-            unit_index += 1
+    def update_description(self, description: str):
+        """更新描述"""
+        self.description = description
+        self.updated_at = datetime.now()
 
-        return f"{size:.1f} {units[unit_index]}"
+    def get_size_display(self) -> str:
+        """获取大小显示字符串"""
+        if self.size:
+            return self.size.display
+        return "Unknown"

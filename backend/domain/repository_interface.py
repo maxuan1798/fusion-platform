@@ -1,10 +1,12 @@
 """
 仓储接口层（Port）
 定义领域层的仓储接口
+遵循DDD规则：仓储接口在领域层定义
 """
 from abc import ABC, abstractmethod
 from typing import List, Optional
 from .entities import Model, ModelArchitecture, ModelStatus
+from .value_objects import ModelId
 
 
 class IModelRepository(ABC):
@@ -16,7 +18,7 @@ class IModelRepository(ABC):
         pass
 
     @abstractmethod
-    def get_by_id(self, model_id: int) -> Optional[Model]:
+    def get_by_id(self, model_id: ModelId) -> Optional[Model]:
         """根据 ID 获取模型"""
         pass
 
